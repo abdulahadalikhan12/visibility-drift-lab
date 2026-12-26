@@ -1,0 +1,11 @@
+{
+  "name": "visibility-drift-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A local, inspectable lab for paired AI visibility comparisons.",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/visibility-drift-lab/schema.json",
+  "title": "Visibility Drift Lab capture row",
+  "description": "One observed brand in one controlled model, market, prompt, snapshot and replicate combination.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["brand", "market", "model", "prompt", "snapshot", "replicate", "status", "present", "citedDomains"],
+  "properties": {
+    "brand": {"type": "string", "minLength": 1},
+    "market": {"type": "string", "minLength": 1},
+    "model": {"type": "string", "minLength": 1},
+    "prompt": {"type": "string", "minLength": 1},
+    "snapshot": {"type": "string", "format": "date", "description": "ISO calendar date for the capture window."},
+    "replicate": {"type": "string", "minLength": 1, "description": "Stable identity for a repeated capture within the other dimensions."},
+    "status": {"enum": ["success", "failed"]},
+    "present": {"type": ["boolean", "null"], "description": "Required boolean for success; must be null for failed captures."},
+    "citedDomains": {"type": "array", "items": {"type": "string", "pattern": "^[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)+$"}, "uniqueItems": true}
+  },
+  "allOf": [
+    {"if": {"properties": {"status": {"const": "success"}}}, "then": {"properties": {"present": {"type": "boolean"}}}},
+    {"if": {"properties": {"status": {"const": "failed"}}}, "then": {"properties": {"present": {"type": "null"}}}}
+  ]
+}

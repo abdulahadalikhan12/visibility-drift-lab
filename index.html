@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f3f1e9">
+    <meta name="description" content="A local lab for comparing AI visibility captures with pooled and paired cohorts.">
+    <title>Visibility Drift Lab</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to comparison</a>
+    <header class="masthead">
+      <a class="brandmark" href="./" aria-label="Visibility Drift Lab home">
+        <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>FIELDWORK / 01</span>
+      </a>
+      <div class="masthead-meta"><span class="dot" aria-hidden="true"></span> LOCAL ANALYSIS <span class="meta-slash">/</span> NO MODEL CALLS</div>
+    </header>
+
+    <main id="main" class="layout">
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <p class="kicker">MEASUREMENT NOTE &nbsp;·&nbsp; AI SEARCH VISIBILITY</p>
+          <h1 id="page-title">Visibility<br><em>Drift Lab</em></h1>
+          <p class="intro-copy">A visibility rate can move when the sample changes. Compare the full pool, then hold the prompt, model, market and replicate still.</p>
+        </div>
+        <div class="intro-aside" aria-label="Analysis principles">
+          <span class="aside-label">THE CHECK</span>
+          <span class="aside-equation">same question<br>same run identity<br><b>different window</b></span>
+          <span class="aside-foot">or compare brands inside one window</span>
+        </div>
+      </section>
+
+      <section class="toolbar" aria-label="Dataset controls">
+        <div class="dataset-status">
+          <span class="eyebrow">CURRENT DATASET</span>
+          <strong id="dataset-name">Loading synthetic fixture…</strong>
+          <span id="dataset-count" class="subtle">—</span>
+        </div>
+        <div class="toolbar-actions">
+          <label class="button button-dark file-button" for="file-input">Import file</label>
+          <input id="file-input" class="visually-hidden" type="file" accept=".json,.jsonl,application/json,application/x-ndjson">
+          <button id="fixture-button" class="button button-quiet" type="button">Restore fixture</button>
+          <button id="export-rows" class="button button-quiet" type="button">Export rows</button>
+          <button id="export-report" class="button button-quiet" type="button">Export report</button>
+          <a class="button button-link" href="./schema.json" download>Schema ↗</a>
+        </div>
+      </section>
+      <p id="live-status" class="live-status" role="status" aria-live="polite"></p>
+
+      <section class="comparison-panel" aria-labelledby="comparison-title">
+        <div class="panel-heading">
+          <div><p class="kicker">01 / DEFINE THE COHORT</p><h2 id="comparison-title">Choose what to hold constant</h2></div>
+          <span class="local-stamp">NO UPLOADS LEAVE THIS BROWSER</span>
+        </div>
+        <fieldset class="mode-toggle">
+          <legend>Comparison mode</legend>
+          <label><input type="radio" name="mode" value="period" checked><span>Across snapshots</span></label>
+          <label><input type="radio" name="mode" value="brands"><span>Between brands</span></label>
+        </fieldset>
+        <div id="period-controls" class="control-row">
+          <label class="control"><span>Brand</span><select id="brand-select"></select></label>
+          <span class="control-arrow" aria-hidden="true">→</span>
+          <label class="control"><span>Earlier snapshot</span><select id="before-select"></select></label>
+          <span class="control-arrow" aria-hidden="true">→</span>
+          <label class="control"><span>Later snapshot</span><select id="after-select"></select></label>
+        </div>
+        <div id="brand-controls" class="control-row" hidden>
+          <label class="control"><span>Brand A</span><select id="brand-a-select"></select></label>
+          <span class="control-arrow" aria-hidden="true">vs</span>
+          <label class="control"><span>Brand B</span><select id="brand-b-select"></select></label>
+          <span class="control-arrow" aria-hidden="true">at</span>
+          <label class="control"><span>Snapshot</span><select id="snapshot-select"></select></label>
+        </div>
+        <p id="control-footnote" class="control-footnote">Paired cases use the same market, model, prompt and replicate in both selected sides. A failed or absent capture is excluded from that pair and shown in coverage.</p>
+      </section>
+
+      <section id="analysis" aria-busy="false">
+        <div id="reversal-callout" class="reversal-callout" hidden>
+          <span class="reversal-glyph" aria-hidden="true">↯</span>
+          <div><strong>Sample-mix reversal</strong><p id="reversal-copy"></p></div>
+          <span class="reversal-tag">READ BOTH ESTIMATES</span>
+        </div>
+        <div id="warning-list" class="warning-list" role="status" aria-live="polite" hidden></div>
+
+        <div class="results-grid">
+          <article class="result-panel pooled-panel">
+            <div class="panel-heading compact">
+              <div><p class="kicker">02 / THE FULL POOL</p><h2>Pooled visibility</h2></div>
+              <span class="number-mark">A</span>
+            </div>
+            <p class="panel-desc">Successful captures on each side, with each side’s own observed mix.</p>
+            <div id="pooled-rates" class="pooled-rates"></div>
+            <div class="metric-change"><span>POOLED SHIFT</span><strong id="pooled-delta">—</strong></div>
+            <p class="chart-note">Denominator is successful captures only. Failed captures are counted in coverage, never treated as “not present.”</p>
+          </article>
+
+          <article class="result-panel paired-panel">
+            <div class="panel-heading compact">
+              <div><p class="kicker">03 / THE HELD COHORT</p><h2>Paired change</h2></div>
+              <span class="number-mark number-mark-accent">B</span>
+            </div>
+            <p class="panel-desc">Mean presence change across identities observed successfully on both sides.</p>
+            <div id="paired-plot" class="paired-plot" role="img" aria-label="Paired change on a minus 100 to plus 100 percentage point scale"></div>
+            <div class="pair-summary"><strong id="paired-delta">—</strong><span id="paired-count">— complete pairs</span></div>
+            <div id="pair-outcomes" class="pair-outcomes"></div>
+            <p class="chart-note">Pairing controls for the recorded prompt, model, market and replicate identity. It does not control hidden changes in platforms or capture conditions.</p>
+          </article>
+        </div>
+
+        <section class="coverage-panel" aria-labelledby="coverage-title">
+          <div class="panel-heading compact">
+            <div><p class="kicker">04 / UNDER THE AVERAGE</p><h2 id="coverage-title">Segment coverage</h2></div>
+            <span class="table-unit">PRESENCE RATE · SUCCESSFUL CAPTURES</span>
+          </div>
+          <p class="panel-desc">Rows are split by market and model. The paired count uses exact identities; “excluded” is the union of observed identities minus complete pairs.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Market</th><th scope="col">Model</th><th scope="col" id="side-a-heading">Side A</th><th scope="col" id="side-b-heading">Side B</th><th scope="col">Pairs</th><th scope="col">Excluded</th></tr></thead>
+              <tbody id="coverage-body"></tbody>
+            </table>
+          </div>
+          <div id="coverage-empty" class="empty-state" hidden>No segment data matches these selections.</div>
+        </section>
+
+        <section class="sources-panel" aria-labelledby="sources-title">
+          <div class="panel-heading compact">
+            <div><p class="kicker">05 / CITED DOMAINS IN THE CAPTURE</p><h2 id="sources-title">Observed sources</h2></div>
+            <span class="table-unit">TOP HOSTNAMES · SUCCESS ROWS</span>
+          </div>
+          <div id="source-columns" class="source-columns"></div>
+        </section>
+      </section>
+
+      <section class="quality-panel" aria-labelledby="quality-title">
+        <div class="panel-heading compact">
+          <div><p class="kicker">06 / DATA QUALITY</p><h2 id="quality-title">Ingest &amp; quarantine</h2></div>
+          <span id="quality-count" class="quality-count">—</span>
+        </div>
+        <p class="panel-desc">Invalid rows and every member of a duplicate identity are isolated from the analysis. Import replaces the active dataset so a row cannot be silently merged across files.</p>
+        <div id="quality-summary" class="quality-summary"></div>
+        <details id="quarantine-details" class="quarantine-details" hidden>
+          <summary>Inspect quarantined rows</summary>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">File</th><th scope="col">Line</th><th scope="col">Problem</th><th scope="col">Raw row</th></tr></thead>
+              <tbody id="quarantine-body"></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+
+      <details class="method-panel">
+        <summary>Method, sample-size guide &amp; limitations</summary>
+        <div class="method-copy">
+          <div><h3>What the rates mean</h3><p>Visibility is the fraction of successful captures where <code>present</code> is true. Pooled change compares each side’s independent denominator. Paired change averages binary after-minus-before differences only where both records are successful and share the identity keys.</p></div>
+          <div><h3>Planning thresholds</h3><p>The precision guide is 97 successful observations per side for a worst-case ±10 percentage-point margin at 95% confidence using a normal approximation at p = 0.5. Separately, 94 per side is the approximate 80%-power size for a two-sided independent-proportions test (alpha 0.05) to detect a 20-point difference from a 50% baseline. Neither guide powers the paired estimate; repeated prompts and model runs can be clustered. No confidence interval, p-value or significance claim is produced.</p></div>
+          <div><h3>Scope</h3><p>This tool summarizes user-provided captures and the labeled synthetic fixture. It does not collect answers, score sentiment, infer missing rows, or establish causality. Changing models, answer products, prompt wording or capture procedures can change results.</p></div>
+        </div>
+      </details>
+      <footer class="footer"><span>VISIBILITY DRIFT LAB / 01</span><span>LOCAL-FIRST · EXPLAINABLE COHORTS</span><a href="https://docs.peec.ai/intro-to-peec-ai" target="_blank" rel="noreferrer">Measurement context ↗</a></footer>
+    </main>
+  </body>
+</html>
